@@ -32,15 +32,28 @@ function App() {
   const [activeFaq, setActiveFaq] = useState<number | null>(0)
   const [form, setForm] = useState({ name: '', email: '', phone: '', company: '', need: '' })
   const [sent, setSent] = useState(false)
+  const [sending, setSending] = useState(false)
+  const [sendError, setSendError] = useState(false)
 
-
-
-  const submit = (e: React.FormEvent) => {
+  const submit = async (e: React.FormEvent) => {
     e.preventDefault()
-    const subject = encodeURIComponent('New RELEX project enquiry')
-    const body = encodeURIComponent('Name: ' + form.name + '\nEmail: ' + form.email + '\nPhone / WhatsApp: ' + form.phone + '\nCompany: ' + form.company + '\nProject: ' + form.need)
-    window.location.href = 'mailto:buildwtharsalan@gmail.com?subject=' + subject + '&body=' + body
-    setSent(true)
+    setSending(true)
+    setSent(false)
+    setSendError(false)
+    try {
+      const response = await fetch('https://arsalan786.app.n8n.cloud/webhook/relex-project-enquiry', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(form),
+      })
+      if (!response.ok) throw new Error('Enquiry could not be sent')
+      setSent(true)
+      setForm({ name: '', email: '', phone: '', company: '', need: '' })
+    } catch {
+      setSendError(true)
+    } finally {
+      setSending(false)
+    }
   }
   const nav = [['Capabilities', '#capabilities'], ['Selected work', '#work'], ['Approach', '#approach'], ['Studio', '#studio']]
   return <div className="site-shell">
@@ -97,8 +110,8 @@ function App() {
 
       <section className="section page-wrap faq-section"><div className="section-overline"><span>GOOD TO KNOW</span><span>ANSWERS, WITHOUT THE NOISE</span></div><div className="faq-layout"><div><h2>Questions.<br/><span>Considered.</span></h2><p>Some useful context before we start a conversation.</p></div><div className="faq-list">{faqs.map(([q,a],i)=><div className="faq-item" key={q}><button onClick={()=>setActiveFaq(activeFaq===i?null:i)}><span>{q}</span>{activeFaq===i?<Minus size={17}/>:<Plus size={17}/>}</button>{activeFaq===i&&<p>{a}</p>}</div>)}</div></div></section>
 
-      <section className="contact-section" id="contact"><div className="page-wrap contact-layout"><div className="contact-copy"><div className="section-overline"><span>05 / START A CONVERSATION</span><span>YOUR NEXT STEP</span></div><h2>Let's build<br/>something <em>better.</em></h2><p>Tell us what is slowing your business down. We will help you define a practical next step.</p><a className="contact-email" href="mailto:buildwtharsalan@gmail.com"><Mail size={17}/> buildwtharsalan@gmail.com <ArrowUpRight size={15}/></a><span className="contact-note">For project enquiries, email us or use the form.</span></div>
-        <form className="enquiry-form" onSubmit={submit}><div className="form-top"><span>PROJECT ENQUIRY</span><span>01 — 04</span></div><label>Your name<input required value={form.name} onChange={e=>setForm({...form,name:e.target.value})} placeholder="Name"/></label><label>Work email<input required type="email" value={form.email} onChange={e=>setForm({...form,email:e.target.value})} placeholder="you@company.com"/></label><label>Phone / WhatsApp<input type="tel" value={form.phone} onChange={e=>setForm({...form,phone:e.target.value})} placeholder="+91..."/></label><label>Company<input value={form.company} onChange={e=>setForm({...form,company:e.target.value})} placeholder="Company name"/></label><label>What would you like to improve?<textarea required rows={3} value={form.need} onChange={e=>setForm({...form,need:e.target.value})} placeholder="Tell us about the process or challenge..."/></label><button className="button button-dark form-button">Send project enquiry <ArrowUpRight size={17}/></button>{sent&&<span className="form-feedback">Your email app should open with the enquiry prepared.</span>}<span className="form-footnote">This form opens your email app. No information is stored by this website.</span></form>
+      <section className="contact-section" id="contact"><div className="page-wrap contact-layout"><div className="contact-copy"><div className="section-overline"><span>05 / START A CONVERSATION</span><span>YOUR NEXT STEP</span></div><h2>Let's build<br/>something <em>better.</em></h2><p>Tell us what is slowing your business down. We will help you define a practical next step.</p><a className="contact-email" href="mailto:buildwtharsalan@gmail.com"><Mail size={17}/> buildwtharsalan@gmail.com <ArrowUpRight size={15}/></a><a className="contact-email" href="https://wa.me/919296578421" target="_blank" rel="noreferrer"><MessageSquareText size={17}/> WhatsApp: +91 92965 78421 <ArrowUpRight size={15}/></a><span className="contact-note">For project enquiries, email us or message us on WhatsApp.</span></div>
+        <form className="enquiry-form" onSubmit={submit}><div className="form-top"><span>PROJECT ENQUIRY</span><span>01 — 04</span></div><label>Your name<input required value={form.name} onChange={e=>setForm({...form,name:e.target.value})} placeholder="Name"/></label><label>Work email<input required type="email" value={form.email} onChange={e=>setForm({...form,email:e.target.value})} placeholder="you@company.com"/></label><label>Phone / WhatsApp<input type="tel" value={form.phone} onChange={e=>setForm({...form,phone:e.target.value})} placeholder="+91..."/></label><label>Company<input value={form.company} onChange={e=>setForm({...form,company:e.target.value})} placeholder="Company name"/></label><label>What would you like to improve?<textarea required rows={3} value={form.need} onChange={e=>setForm({...form,need:e.target.value})} placeholder="Tell us about the process or challenge..."/></label><button className="button button-dark form-button" disabled={sending}>{sending ? 'Sending enquiry…' : 'Send project enquiry'} <ArrowUpRight size={17}/></button>{sent&&<span className="form-feedback">Thank you. Your enquiry has been sent to RELEX. We will get back to you soon.</span>}{sendError&&<span className="form-feedback">We couldn't send your enquiry. Please try again or contact us on WhatsApp.</span>}<span className="form-footnote">Your enquiry is sent securely to the RELEX team. Your email address is used only to reply to your request.</span></form>
       </div></section>
     </main>
     <footer className="site-footer page-wrap"><a className="wordmark" href="#top"><span className="wordmark-symbol">R<span>/</span></span><span className="wordmark-name">RELEX<small>INTELLIGENT SYSTEMS</small></span></a><div className="social-links"><a href="https://wa.me/919296578421" target="_blank" rel="noreferrer" aria-label="WhatsApp">WhatsApp</a><a href="https://www.instagram.com/buildwitharsalan1/" target="_blank" rel="noreferrer" aria-label="Instagram">Instagram</a><a href="https://www.linkedin.com/in/arsalan-alam-21a445454/" target="_blank" rel="noreferrer" aria-label="LinkedIn">LinkedIn</a><a href="https://x.com/Arsalan_A1am" target="_blank" rel="noreferrer" aria-label="X">X</a></div><span>© {new Date().getFullYear()} RELEX. ALL RIGHTS RESERVED.</span><a href="#top" className="back-top">BACK TO TOP <ArrowUp size={14}/></a></footer>
