@@ -38,8 +38,8 @@ function App() {
   const submit = (e: React.FormEvent) => {
     e.preventDefault()
     const subject = encodeURIComponent('New RELEX project enquiry')
-    const body = encodeURIComponent('Name: ' + form.name + '\nEmail: ' + form.email + '\nCompany: ' + form.company + '\nProject: ' + form.need)
-    window.location.href = 'mailto:hello@relexautomation.com?subject=' + subject + '&body=' + body
+    const body = encodeURIComponent('Name: ' + form.name + '\nEmail: ' + form.email + '\nPhone / WhatsApp: ' + form.phone + '\nCompany: ' + form.company + '\nProject: ' + form.need)
+    window.location.href = 'mailto:buildwtharsalan@gmail.com?subject=' + subject + '&body=' + body
     setSent(true)
   }
   const nav = [['Capabilities', '#capabilities'], ['Selected work', '#work'], ['Approach', '#approach'], ['Studio', '#studio']]
