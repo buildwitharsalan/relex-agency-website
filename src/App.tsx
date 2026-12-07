@@ -1,8 +1,6 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { motion } from 'framer-motion'
 import { ArrowUpRight, ArrowRight, Menu, X, Workflow, Bot, PhoneCall, MessageSquareText, Target, Sparkles, ShieldCheck, Check, ChevronDown, Mail, ArrowUp, Plus, Minus, Command, MoveUpRight } from 'lucide-react'
-import { createChat } from '@n8n/chat'
-import '@n8n/chat/style.css'
 
 const services = [
   { icon: Bot, no: '01', title: 'AI agents & copilots', desc: 'Purpose-built assistants that understand requests, work across your tools and keep people in control.' },
@@ -35,24 +33,7 @@ function App() {
   const [form, setForm] = useState({ name: '', email: '', company: '', need: '' })
   const [sent, setSent] = useState(false)
 
-  useEffect(() => {
-    createChat({
-      webhookUrl: 'https://arsalan786.app.n8n.cloud/webhook/7c6c70c6-e6e0-40e4-8f04-c12ed89a3ee9/chat',
-      mode: 'window',
-      showWelcomeScreen: true,
-      initialMessages: ['Hello. Welcome to RELEX. What would you like to make work better?'],
-      i18n: {
-        en: {
-          title: 'RELEX Concierge',
-          subtitle: 'A thoughtful first step towards better systems.',
-          footer: '',
-          getStarted: 'Start a conversation',
-          inputPlaceholder: 'Tell us what you want to automate…',
-          closeButtonTooltip: 'Close chat',
-        },
-      },
-    })
-  }, [])
+
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault()
