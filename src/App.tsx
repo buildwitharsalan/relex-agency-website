@@ -1,65 +1,126 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
-import { ArrowUpRight, ArrowRight, Menu, X, Workflow, Bot, PhoneCall, MessageSquareText, Target, Sparkles, Zap, ShieldCheck, Check, ChevronDown, Mail, ArrowUp } from 'lucide-react'
+import { ArrowUpRight, ArrowRight, Menu, X, Workflow, Bot, PhoneCall, MessageSquareText, Target, Sparkles, ShieldCheck, Check, ChevronDown, Mail, ArrowUp, Plus, Minus, Command, MoveUpRight } from 'lucide-react'
+import { createChat } from '@n8n/chat'
+import '@n8n/chat/style.css'
 
 const services = [
-  { icon: Bot, n: '01', title: 'AI Agents & Assistants', desc: 'Purpose-built AI agents that understand requests, take action and support your team around the clock.' },
-  { icon: MessageSquareText, n: '02', title: 'WhatsApp Automation', desc: 'Turn conversations into customer experiences with intelligent replies, routing and follow-ups.' },
-  { icon: PhoneCall, n: '03', title: 'AI Voice Receptionists', desc: 'Handle inbound calls, answer common questions and capture enquiries with natural voice experiences.' },
-  { icon: Target, n: '04', title: 'Lead Generation Systems', desc: 'Find, enrich and organize prospects so your team can focus on meaningful conversations.' },
-  { icon: Workflow, n: '05', title: 'Workflow & CRM Automation', desc: 'Connect the tools you already use and remove repetitive handoffs from daily operations.' },
-  { icon: Sparkles, n: '06', title: 'AI Content Workflows', desc: 'Research, create and organize content with human review built into the process.' },
+  { icon: Bot, no: '01', title: 'AI agents & copilots', desc: 'Purpose-built assistants that understand requests, work across your tools and keep people in control.' },
+  { icon: MessageSquareText, no: '02', title: 'WhatsApp experiences', desc: 'Turn everyday conversations into structured support, qualification and follow-up journeys.' },
+  { icon: PhoneCall, no: '03', title: 'Voice receptionists', desc: 'Capture inbound enquiries, answer routine questions and route conversations to the right person.' },
+  { icon: Target, no: '04', title: 'Lead intelligence', desc: 'Research prospects, enrich business data and prepare relevant outreach for your sales pipeline.' },
+  { icon: Workflow, no: '05', title: 'Operations & CRM', desc: 'Connect the systems you already use and remove repetitive hand-offs from daily operations.' },
+  { icon: Sparkles, no: '06', title: 'Content systems', desc: 'Build repeatable research and content workflows with quality checks and human review.' },
 ]
 const projects = [
-  { tag: 'CONTENT AUTOMATION', title: 'CONTENT HUNTER PRO', desc: 'A content operations workflow designed to turn research into structured social content drafts.', chips: ['n8n', 'AI content', 'Google Sheets'], num: '01' },
-  { tag: 'LEAD OPERATIONS', title: 'AI Lead Generation', desc: 'A prospect research pipeline that collects business details, evaluates fit and prepares personalized outreach.', chips: ['Google Places', 'n8n', 'Lead scoring'], num: '02' },
-  { tag: 'EMAIL AUTOMATION', title: 'Gmail Auto Reply', desc: 'An enquiry-handling workflow that prepares and sends consistent responses to incoming messages.', chips: ['Gmail', 'n8n', 'Automation'], num: '03' },
+  { no: '01', tag: 'CONTENT OPERATIONS', title: 'Content intelligence engine', desc: 'A research-to-draft pipeline with originality checks, editorial review and a structured publishing dashboard.', stack: 'n8n / OpenRouter / Google Sheets', status: 'Internal workflow build' },
+  { no: '02', tag: 'SALES OPERATIONS', title: 'Prospect research pipeline', desc: 'A business discovery workflow that gathers public details, identifies relevant opportunities and prepares tailored outreach.', stack: 'Google Places / n8n / Sheets', status: 'Internal workflow build' },
+  { no: '03', tag: 'CUSTOMER EXPERIENCE', title: 'Inbox response assistant', desc: 'An enquiry workflow that classifies incoming messages and prepares consistent, context-aware responses.', stack: 'Gmail / Gemini / n8n', status: 'Internal workflow build' },
 ]
-const steps = [
-  ['01', 'Discover', 'We learn how your business works, where time is lost and what a better process should achieve.'],
-  ['02', 'Design', 'We map a practical solution around your tools, team and customer experience.'],
-  ['03', 'Build', 'We develop, connect and test your automation with clear checkpoints and human oversight.'],
-  ['04', 'Launch', 'We help you deploy, understand and improve the system as your business evolves.'],
+const process = [
+  ['01', 'Understand', 'We map the process, the people involved and the outcome that actually matters.'],
+  ['02', 'Architect', 'We design the right system around your tools, constraints and customer journey.'],
+  ['03', 'Engineer', 'We build, connect and test each moving part with clear checkpoints and human oversight.'],
+  ['04', 'Improve', 'We launch carefully, document the system and refine it as your operations evolve.'],
+]
+const faqs = [
+  ['What kind of work can RELEX automate?', 'We focus on practical business processes such as lead capture, enquiry handling, follow-ups, reporting, content operations and connecting business tools. The right scope depends on your process.'],
+  ['Will automation replace our team?', 'No. We design systems to support people by reducing repetitive work, with review and hand-off points wherever human judgement matters.'],
+  ['Can you work with our existing tools?', 'Often, yes. We first review the tools, available integrations, access requirements and data flow before recommending an implementation.'],
+  ['How do projects begin?', 'Start with a short conversation about your process and the outcome you want. We will clarify the scope and suggest a sensible first step.'],
 ]
 function App() {
-  const [menu, setMenu] = useState(false)
-  const [faq, setFaq] = useState<number | null>(0)
-  const [form, setForm] = useState({ name: '', email: '', need: '' })
+  const [menuOpen, setMenuOpen] = useState(false)
+  const [activeFaq, setActiveFaq] = useState<number | null>(0)
+  const [form, setForm] = useState({ name: '', email: '', company: '', need: '' })
   const [sent, setSent] = useState(false)
-  const nav = [['Services','#services'],['Work','#work'],['Process','#process'],['About','#about']]
-  const submit = (e: React.FormEvent) => { e.preventDefault(); const subject = encodeURIComponent('RELEX project enquiry'); const body = encodeURIComponent('Name: '+form.name+'\nEmail: '+form.email+'\nWhat I need: '+form.need); window.location.href = 'mailto:hello@relexautomation.com?subject='+subject+'&body='+body; setSent(true) }
-  return <div className="site">
-    <div className="ambient ambient-one" /><div className="ambient ambient-two" />
-    <header className="header"><a className="brand" href="#top"><span className="brand-mark">R<span>.</span></span><span>RELEX<small>AI AUTOMATION</small></span></a>
-      <nav className={menu?'nav open':'nav'}>{nav.map(([n,h])=><a key={n} href={h} onClick={()=>setMenu(false)}>{n}</a>)}<a href="#contact" className="nav-cta" onClick={()=>setMenu(false)}>Let's talk <ArrowUpRight size={15}/></a></nav>
-      <button className="menu-btn" aria-label="Toggle navigation" onClick={()=>setMenu(!menu)}>{menu?<X/>:<Menu/>}</button>
+
+  useEffect(() => {
+    createChat({
+      webhookUrl: 'https://arsalan786.app.n8n.cloud/webhook/7c6c70c6-e6e0-40e4-8f04-c12ed89a3ee9/chat',
+      mode: 'window',
+      showWelcomeScreen: true,
+      initialMessages: ['Hello. Welcome to RELEX. What would you like to make work better?'],
+      i18n: {
+        en: {
+          title: 'RELEX Concierge',
+          subtitle: 'A thoughtful first step towards better systems.',
+          footer: '',
+          getStarted: 'Start a conversation',
+          inputPlaceholder: 'Tell us what you want to automate…',
+          closeButtonTooltip: 'Close chat',
+        },
+      },
+    })
+  }, [])
+
+  const submit = (e: React.FormEvent) => {
+    e.preventDefault()
+    const subject = encodeURIComponent('New RELEX project enquiry')
+    const body = encodeURIComponent('Name: ' + form.name + '\nEmail: ' + form.email + '\nCompany: ' + form.company + '\nProject: ' + form.need)
+    window.location.href = 'mailto:hello@relexautomation.com?subject=' + subject + '&body=' + body
+    setSent(true)
+  }
+  const nav = [['Capabilities', '#capabilities'], ['Selected work', '#work'], ['Approach', '#approach'], ['Studio', '#studio']]
+  return <div className="site-shell">
+    <div className="grain" />
+    <header className="site-header">
+      <a className="wordmark" href="#top" aria-label="RELEX home"><span className="wordmark-symbol">R<span>/</span></span><span className="wordmark-name">RELEX<small>INTELLIGENT SYSTEMS</small></span></a>
+      <nav className={menuOpen ? 'main-nav is-open' : 'main-nav'}>{nav.map(([label, href]) => <a key={label} href={href} onClick={() => setMenuOpen(false)}>{label}</a>)}<a className="nav-contact" href="#contact" onClick={() => setMenuOpen(false)}>Start a project <ArrowUpRight size={15}/></a></nav>
+      <button className="mobile-menu" onClick={() => setMenuOpen(!menuOpen)} aria-label="Toggle menu">{menuOpen ? <X/> : <Menu/>}</button>
     </header>
+
     <main id="top">
-      <section className="hero wrap">
-        <div className="hero-copy"><div className="eyebrow"><span className="pulse"/> INTELLIGENT AUTOMATION FOR AMBITIOUS TEAMS</div>
-          <h1>Make room for<br/><span className="gradient-text">what matters.</span></h1>
-          <p className="hero-lead">We design AI-powered systems that take repetitive work off your plate — so your business can move forward with clarity.</p>
-          <div className="hero-actions"><a className="btn btn-primary" href="#contact">Build your advantage <ArrowUpRight size={17}/></a><a className="text-link" href="#work">Explore our work <ArrowRight size={16}/></a></div>
-          <div className="hero-proof"><span><Check size={14}/> Built around your workflow</span><span><Check size={14}/> Human-first automation</span></div>
+      <section className="hero-section page-wrap">
+        <div className="hero-kicker"><span className="kicker-line"/> INDEPENDENT AUTOMATION STUDIO <span className="kicker-index">01 — 04</span></div>
+        <div className="hero-grid">
+          <div className="hero-content">
+            <motion.h1 initial={{opacity:0,y:24}} animate={{opacity:1,y:0}} transition={{duration:.7}}>Make work<br/>work <em>better.</em></motion.h1>
+            <p className="hero-description">We engineer intelligent systems for ambitious businesses — connecting AI, automation and the tools your team already depends on.</p>
+            <div className="hero-buttons"><a className="button button-dark" href="#contact">Discuss a project <ArrowUpRight size={17}/></a><a className="under-link" href="#work">Explore selected work <ArrowRight size={16}/></a></div>
+            <div className="hero-notes"><span><Check size={14}/> Built around your operations</span><span><Check size={14}/> Human-led, AI-enabled</span></div>
+          </div>
+          <div className="hero-visual" aria-label="Abstract monochrome system architecture artwork">
+            <div className="visual-grid"/>
+            <div className="visual-ring ring-outer"/><div className="visual-ring ring-inner"/>
+            <div className="visual-core"><span>R</span><i/></div>
+            <div className="visual-tag tag-top"><span className="tag-dot"/> SYSTEMS / CONNECTED</div>
+            <div className="visual-tag tag-bottom">INTELLIGENCE IN MOTION <MoveUpRight size={13}/></div>
+            <div className="visual-coordinate">RE / 001<br/>24° 48' N</div>
+          </div>
         </div>
-        <div className="hero-art" aria-label="Abstract purple 3D automation visual"><div className="orbit orbit-a"/><div className="orbit orbit-b"/><div className="orb"><div className="orb-core"/><div className="orb-shine"/></div><div className="float-card card-top"><span className="mini-icon"><Zap size={15}/></span><span><b>Workflow active</b><small>Systems connected</small></span><i/></div><div className="float-card card-bottom"><span className="mini-icon"><Workflow size={15}/></span><span><b>Less busywork</b><small>More room to grow</small></span></div><div className="art-caption">INTELLIGENCE IN MOTION <span>✳</span></div></div>
-        <div className="hero-bottom"><span>INDEPENDENT AI AUTOMATION STUDIO</span><span>SCROLL TO EXPLORE ↓</span></div>
+        <div className="hero-footer"><span>STRATEGY · ENGINEERING · AUTOMATION</span><span>SCROLL TO DISCOVER ↓</span></div>
       </section>
-      <section className="ticker"><div>THINK CLEARER <b>✳</b> WORK SMARTER <b>✳</b> BUILD BETTER SYSTEMS <b>✳</b> THINK CLEARER <b>✳</b> WORK SMARTER <b>✳</b> BUILD BETTER SYSTEMS <b>✳</b></div></section>
-      <section className="section wrap" id="services"><div className="section-head"><div><div className="eyebrow">WHAT WE DO</div><h2>Good systems make<br/><span className="muted">great work possible.</span></h2></div><p>Practical automation, thoughtfully designed around the way your business actually works.</p></div>
-        <div className="service-grid">{services.map((s,i)=><motion.article className="service-card" key={s.n} initial={{opacity:0,y:22}} whileInView={{opacity:1,y:0}} viewport={{once:true}} transition={{delay:i*.06}}><div className="card-topline"><span>{s.n} / SOLUTION</span><s.icon size={20}/></div><h3>{s.title}</h3><p>{s.desc}</p><a href="#contact" aria-label={'Enquire about '+s.title}><ArrowUpRight size={18}/></a></motion.article>)}</div>
+
+      <section className="marquee-strip"><div>LESS REPETITION <b>✳</b> MORE MOMENTUM <b>✳</b> BETTER SYSTEMS <b>✳</b> HUMAN BY DESIGN <b>✳</b> LESS REPETITION <b>✳</b> MORE MOMENTUM <b>✳</b></div></section>
+
+      <section className="section page-wrap" id="capabilities">
+        <div className="section-overline"><span>01 / CAPABILITIES</span><span>WHAT WE ENGINEER</span></div>
+        <div className="section-intro"><h2>Good technology.<br/><span>Thoughtfully applied.</span></h2><p>We bring practical AI and connected workflows into the parts of business that need more clarity, consistency and room to grow.</p></div>
+        <div className="capability-grid">{services.map((s,i)=><motion.article className="capability-card" key={s.no} initial={{opacity:0,y:18}} whileInView={{opacity:1,y:0}} viewport={{once:true}} transition={{delay:i*.055}}><div className="capability-meta"><span>{s.no} / SERVICE</span><s.icon size={19}/></div><h3>{s.title}</h3><p>{s.desc}</p><a href="#contact" aria-label={'Discuss '+s.title}><ArrowUpRight size={18}/></a></motion.article>)}</div>
       </section>
-      <section className="work-section" id="work"><div className="wrap section"><div className="section-head"><div><div className="eyebrow">SELECTED BUILDS</div><h2>Workflows with<br/><span className="muted">a purpose.</span></h2></div><p>A look at internal builds and workflow demonstrations. Each system starts with a real operational problem.</p></div>
-        <div className="project-list">{projects.map((p,i)=><article className="project" key={p.num}><div className="project-visual"><div className="project-glow"/><div className="flow-node node-one"><Sparkles size={16}/><span>TRIGGER</span></div><div className="flow-line"/><div className="flow-node node-two"><Workflow size={16}/><span>PROCESS</span></div><div className="flow-line line-two"/><div className="flow-node node-three"><Check size={16}/><span>OUTPUT</span></div><span className="project-number">{p.num}</span></div><div className="project-info"><div className="eyebrow">{p.tag} · INTERNAL DEMO</div><h3>{p.title}</h3><p>{p.desc}</p><div className="chips">{p.chips.map(c=><span key={c}>{c}</span>)}</div></div><ArrowUpRight className="project-arrow" size={22}/></article>)}</div>
+
+      <section className="work-section" id="work"><div className="page-wrap section">
+        <div className="section-overline"><span>02 / SELECTED WORK</span><span>BUILT WITH INTENT</span></div>
+        <div className="section-intro"><h2>Systems that<br/><span>do the heavy lifting.</span></h2><p>A selection of internal workflow builds and demonstrations. Each one explores a practical business problem — not a promise of unverified client results.</p></div>
+        <div className="work-list">{projects.map((p,i)=><motion.article className="work-row" key={p.no} initial={{opacity:0,y:16}} whileInView={{opacity:1,y:0}} viewport={{once:true}} transition={{delay:i*.08}}><div className="work-art"><div className="work-art-top"><span>RELEX / LAB</span><span>{p.no}</span></div><div className="architecture"><div className="arch-node">INPUT</div><span/><div className="arch-node arch-main"><Command size={17}/></div><span/><div className="arch-node">OUTPUT</div></div><div className="work-art-bottom">AUTOMATION STUDY <ArrowUpRight size={13}/></div></div><div className="work-copy"><div className="work-tag">{p.tag}</div><h3>{p.title}</h3><p>{p.desc}</p><div className="work-stack">{p.stack}</div><div className="work-status"><span/> {p.status}</div></div><span className="work-arrow"><ArrowUpRight size={22}/></span></motion.article>)}</div>
       </div></section>
-      <section className="section wrap" id="process"><div className="section-head"><div><div className="eyebrow">A CLEARER WAY FORWARD</div><h2>From friction<br/><span className="muted">to flow.</span></h2></div><p>No mystery. No unnecessary complexity. Just a considered process and systems your team can understand.</p></div><div className="steps">{steps.map(([n,t,d])=><div className="step" key={n}><span>{n}</span><div><h3>{t}</h3><p>{d}</p></div></div>)}</div></section>
-      <section className="about-section" id="about"><div className="wrap about-inner"><div className="about-symbol">R<span>.</span><div className="symbol-ring"/></div><div><div className="eyebrow">A NOTE FROM RELEX</div><h2>Technology should<br/><span className="gradient-text">give time back.</span></h2><p>RELEX is an independent AI automation studio focused on making modern tools useful in the real world. We bring workflows, AI capabilities and business systems together to reduce repetitive work and create more space for people to do their best work.</p><p className="about-note">Thoughtful systems. Practical outcomes. Built with people in mind.</p><a className="text-link" href="#contact">Start a conversation <ArrowRight size={16}/></a></div></div></section>
-      <section className="section wrap faq-section"><div className="section-head"><div><div className="eyebrow">GOOD TO KNOW</div><h2>Questions, <span className="muted">answered.</span></h2></div><p>A few things businesses often want to know before getting started.</p></div><div className="faq-list">{[['What can you automate?','We start with repetitive, rules-based work such as lead capture, enquiry routing, follow-ups, reporting and content operations. The right scope depends on your process.'],['Will automation replace my team?','Our goal is to support people, not remove the human touch. We design systems with review and handoff points wherever judgement or personal attention matters.'],['Can you connect the tools we already use?','Often, yes. We assess the tools, available integrations and access requirements during discovery before recommending an approach.'],['How do projects get started?','Share the process you want to improve. We will discuss the workflow, desired outcome, constraints and a sensible first step.']].map(([q,a],i)=><div className="faq-item" key={q}><button onClick={()=>setFaq(faq===i?null:i)}><span>{q}</span><ChevronDown className={faq===i?'rotate':''}/></button>{faq===i&&<p>{a}</p>}</div>)}</div></section>
-      <section className="contact-section" id="contact"><div className="wrap contact-grid"><div><div className="eyebrow"><span className="pulse"/> YOUR NEXT CHAPTER STARTS HERE</div><h2>Let's make<br/><span className="gradient-text">work flow.</span></h2><p>Tell us what is slowing your business down. We will help you explore what a smarter system could look like.</p><a className="contact-email" href="mailto:hello@relexautomation.com"><Mail size={17}/> hello@relexautomation.com <ArrowUpRight size={16}/></a><small className="contact-disclaimer">Replace this demo email with your official business inbox before launch.</small></div>
-        <form className="contact-form" onSubmit={submit}><div className="form-heading">START A CONVERSATION <span>01 — 03</span></div><label>Your name<input required value={form.name} onChange={e=>setForm({...form,name:e.target.value})} placeholder="How should we address you?"/></label><label>Work email<input required type="email" value={form.email} onChange={e=>setForm({...form,email:e.target.value})} placeholder="you@company.com"/></label><label>What would you like to improve?<textarea required rows={3} value={form.need} onChange={e=>setForm({...form,need:e.target.value})} placeholder="Tell us a little about your workflow..."/></label><button className="btn btn-primary form-submit">Send enquiry <ArrowUpRight size={17}/></button>{sent&&<span className="form-hint">Your email app should open with your enquiry prepared.</span>}<span className="form-hint">This form opens your email app; no information is stored on this website.</span></form>
+
+      <section className="section page-wrap" id="approach">
+        <div className="section-overline"><span>03 / APPROACH</span><span>FROM COMPLEXITY TO CLARITY</span></div>
+        <div className="section-intro"><h2>Clarity first.<br/><span>Then engineering.</span></h2><p>Every useful automation starts with understanding the work. We keep the process deliberate, collaborative and measurable.</p></div>
+        <div className="process-grid">{process.map(([no,title,desc])=><article className="process-card" key={no}><span className="process-no">{no}</span><div><h3>{title}</h3><p>{desc}</p></div><span className="process-rule"/></article>)}</div>
+      </section>
+
+      <section className="studio-section" id="studio"><div className="page-wrap studio-grid"><div className="studio-mark"><span>R</span><i>®</i><div className="studio-cross">+</div></div><div className="studio-copy"><div className="section-overline"><span>04 / THE STUDIO</span><span>INDEPENDENT BY DESIGN</span></div><h2>Make technology<br/>feel <em>useful.</em></h2><p>RELEX is an independent AI automation studio focused on the details that make systems work in the real world. We combine thoughtful process design with reliable engineering — so technology serves the business, not the other way around.</p><div className="studio-signoff">BUILT WITH INTENT. DESIGNED AROUND PEOPLE.</div></div></div></section>
+
+      <section className="section page-wrap faq-section"><div className="section-overline"><span>GOOD TO KNOW</span><span>ANSWERS, WITHOUT THE NOISE</span></div><div className="faq-layout"><div><h2>Questions.<br/><span>Considered.</span></h2><p>Some useful context before we start a conversation.</p></div><div className="faq-list">{faqs.map(([q,a],i)=><div className="faq-item" key={q}><button onClick={()=>setActiveFaq(activeFaq===i?null:i)}><span>{q}</span>{activeFaq===i?<Minus size={17}/>:<Plus size={17}/>}</button>{activeFaq===i&&<p>{a}</p>}</div>)}</div></div></section>
+
+      <section className="contact-section" id="contact"><div className="page-wrap contact-layout"><div className="contact-copy"><div className="section-overline"><span>05 / START A CONVERSATION</span><span>YOUR NEXT STEP</span></div><h2>Let's build<br/>something <em>better.</em></h2><p>Tell us what is slowing your business down. We will help you define a practical next step.</p><a className="contact-email" href="mailto:hello@relexautomation.com"><Mail size={17}/> hello@relexautomation.com <ArrowUpRight size={15}/></a><span className="contact-note">Replace this placeholder with your official business inbox before launch.</span></div>
+        <form className="enquiry-form" onSubmit={submit}><div className="form-top"><span>PROJECT ENQUIRY</span><span>01 — 04</span></div><label>Your name<input required value={form.name} onChange={e=>setForm({...form,name:e.target.value})} placeholder="Name"/></label><label>Work email<input required type="email" value={form.email} onChange={e=>setForm({...form,email:e.target.value})} placeholder="you@company.com"/></label><label>Company<input value={form.company} onChange={e=>setForm({...form,company:e.target.value})} placeholder="Company name"/></label><label>What would you like to improve?<textarea required rows={3} value={form.need} onChange={e=>setForm({...form,need:e.target.value})} placeholder="Tell us about the process or challenge..."/></label><button className="button button-dark form-button">Send project enquiry <ArrowUpRight size={17}/></button>{sent&&<span className="form-feedback">Your email app should open with the enquiry prepared.</span>}<span className="form-footnote">This form opens your email app. No information is stored by this website.</span></form>
       </div></section>
     </main>
-    <footer className="footer wrap"><a className="brand" href="#top"><span className="brand-mark">R<span>.</span></span><span>RELEX<small>AI AUTOMATION</small></span></a><span>© {new Date().getFullYear()} RELEX. Thoughtfully automated.</span><a href="#top" className="back-top">BACK TO TOP <ArrowUp size={14}/></a></footer>
+    <footer className="site-footer page-wrap"><a className="wordmark" href="#top"><span className="wordmark-symbol">R<span>/</span></span><span className="wordmark-name">RELEX<small>INTELLIGENT SYSTEMS</small></span></a><span>© {new Date().getFullYear()} RELEX. ALL RIGHTS RESERVED.</span><a href="#top" className="back-top">BACK TO TOP <ArrowUp size={14}/></a></footer>
   </div>
 }
 export default App
