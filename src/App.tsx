@@ -29,7 +29,7 @@ const faqs = [
   ['How do projects begin?', 'Start with a short conversation about your process and the outcome you want. We will clarify the scope and suggest a sensible first step.'],
 ]
 function App() {
-  if (window.location.hash === '#admin') return <Admin />
+  if (window.location.hash === '#admin' || new URLSearchParams(window.location.search).get('admin') === '1') return <Admin />
   const [menuOpen, setMenuOpen] = useState(false)
   const [activeFaq, setActiveFaq] = useState<number | null>(0)
   const [form, setForm] = useState({ name: '', email: '', phone: '', company: '', need: '' })
