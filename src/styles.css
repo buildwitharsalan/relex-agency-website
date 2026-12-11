@@ -68,3 +68,19 @@ html,body{background:var(--pure-black);color:var(--pure-white)}
 .capability-card,.work-art,.studio-mark,.enquiry-form{border-radius:12px}
 .n8n-chat{--chat--color-primary:#ffffff!important;--chat--color-primary-shade-50:#bdbdbd!important;--chat--color-primary-shade-100:#858585!important;--chat--color-secondary:#242424!important;--chat--color-secondary-shade-50:#333333!important;--chat--color-white:#ffffff!important;--chat--color-light:#171717!important;--chat--color-light-shade-50:#242424!important;--chat--color-medium:#858585!important;--chat--color-dark:#ffffff!important;--chat--header--background:#111111!important;--chat--header--color:#ffffff!important;--chat--message--bot--background:#242424!important;--chat--message--bot--color:#ffffff!important;--chat--message--user--background:#ffffff!important;--chat--message--user--color:#080808!important;--chat--toggle--background:#ffffff!important;--chat--toggle--hover--background:#bdbdbd!important;--chat--toggle--color:#080808!important;--chat--input--background:#171717!important;--chat--input--text-color:#ffffff!important;--chat--input--border:1px solid #333333!important;--chat--input--send--button--background:#ffffff!important;--chat--input--send--button--color:#080808!important}
 @media(max-width:650px){.main-nav{background:var(--dark-black)}}
+
+
+/* Admin workspace — same premium monochrome system */
+.admin-shell{background:#080808!important;color:#fff!important}
+.admin-shell a{color:inherit}
+.admin-shell div[style*="border-radius: 16px"]{background:#171717!important;border:1px solid #333!important;color:#fff!important;box-shadow:0 10px 0 #050505,0 22px 38px #0009!important}
+.admin-shell div[style*="border-radius: 10px"]{background:#242424!important;color:#bdbdbd!important}
+.admin-shell input{background:#111!important;color:#fff!important;border:1px solid #333!important;border-radius:9px!important}
+.admin-shell input::placeholder{color:#858585!important}
+.admin-shell button{border-radius:9px!important;transition:transform .2s,box-shadow .2s!important}
+.admin-shell button:hover:not(:disabled){transform:translateY(-2px)}
+.admin-shell table th{color:#858585!important;border-color:#333!important}
+.admin-shell table td{color:#bdbdbd!important;border-color:#333!important}
+.admin-shell h1,.admin-shell h2,.admin-shell h3{color:#fff!important}
+.admin-shell p{color:#bdbdbd}
+.admin-shell header a{color:#fff!important}
