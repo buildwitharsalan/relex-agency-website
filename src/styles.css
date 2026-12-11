@@ -84,3 +84,30 @@ html,body{background:var(--pure-black);color:var(--pure-white)}
 .admin-shell h1,.admin-shell h2,.admin-shell h3{color:#fff!important}
 .admin-shell p{color:#bdbdbd}
 .admin-shell header a{color:#fff!important}
+
+
+/* Signature A — continuous 3D rotation */
+.hero-visual{perspective:1100px}
+.visual-core{
+  transform-style:preserve-3d;
+  transform-origin:center;
+  backface-visibility:visible;
+  animation:arsalanA3DSpin 8s cubic-bezier(.45,.05,.55,.95) infinite;
+  will-change:transform;
+  border-radius:8px;
+  border-width:1px;
+  box-shadow:0 18px 45px #000b,0 0 70px #ffffff16,inset 0 1px #ffffff35,inset 0 -12px 24px #0008;
+}
+.visual-core span{
+  transform:rotate(-45deg) translateZ(3px);
+  text-shadow:0 2px 0 #bdbdbd,0 4px 0 #858585,0 7px 16px #000b;
+}
+.visual-core i{transform:translateZ(5px);box-shadow:0 0 12px #fff}
+@keyframes arsalanA3DSpin{
+  0%{transform:rotateZ(45deg) rotateY(0deg) scale(1)}
+  25%{transform:rotateZ(45deg) rotateY(90deg) scale(1.04)}
+  50%{transform:rotateZ(45deg) rotateY(180deg) scale(1)}
+  75%{transform:rotateZ(45deg) rotateY(270deg) scale(1.04)}
+  100%{transform:rotateZ(45deg) rotateY(360deg) scale(1)}
+}
+@media(prefers-reduced-motion:reduce){.visual-core{animation:none;transform:rotateZ(45deg)}}
